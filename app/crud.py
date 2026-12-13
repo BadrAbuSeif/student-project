@@ -16,6 +16,13 @@ def get_student(db: Session, student_id: int):
     ).first()
 
 
+# Get student by email
+def get_student_by_email(db: Session, email: str):
+    return db.query(models.Student).filter(
+        models.Student.email == email
+    ).first()
+
+
 # 3. Add new student
 def create_student(db: Session, student: schemas.StudentCreate):
     new_student = models.Student(**student.model_dump())

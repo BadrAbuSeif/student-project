@@ -45,6 +45,9 @@ def get_student(student_id: int, db: Session = Depends(get_db)):
     status_code=201
 )
 def add_student(student: schemas.StudentCreate, db: Session = Depends(get_db)):
+    if crud.get_student_by_email(db, student.email):
+        raise HTTPException(status_code=400, detail="Email already exists")
+
     return crud.create_student(db, student)
 
 
@@ -55,12 +58,17 @@ def update_student(
     student_data: schemas.StudentUpdate,
     db: Session = Depends(get_db)
 ):
-    student = crud.update_student(db, student_id, student_data)
-
-    if student is None:
+    if crud.get_student(db, student_id) is None:
         raise HTTPException(status_code=404, detail="Student not found")
 
-    return student
+    if student_data.email is not None:
+        existing = crud.get_student_by_email(db, student_data.email)
+
+        # The student may keep their own email
+        if existing and existing.id != student_id:
+            raise HTTPException(status_code=400, detail="Email already exists")
+
+    return crud.update_student(db, student_id, student_data)
 
 
 # Delete student
